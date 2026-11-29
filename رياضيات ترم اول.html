@@ -1,0 +1,2146 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="مليون الرياضيات (1 ابتدائي - 3 إعدادي)">
+    <meta name="theme-color" content="#050816">
+    <title>تحدّي المليون المبتكر في الرياضيات • من 1 ابتدائي إلى 3 إعدادي (الترم الأول 2026 / 2027)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&amp;display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-night: #050816;
+            --gold: #f5b942;
+            --gold-bright: #ffe58f;
+            --cyan: #22d3ee;
+            --emerald: #10b981;
+            --violet: #a78bfa;
+            --rose: #fb7185;
+            --correct: #15803d;
+            --wrong: #be123c;
+            --pending: #d97706;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background:
+                radial-gradient(circle at 12% 8%, rgba(34, 211, 238, 0.16), transparent 34%),
+                radial-gradient(circle at 88% 12%, rgba(245, 185, 66, 0.18), transparent 38%),
+                radial-gradient(circle at 50% 95%, rgba(167, 139, 250, 0.14), transparent 45%),
+                var(--bg-night);
+            color: #f8fafc;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow-x: hidden;
+        }
+
+        .ltr-math {
+            direction: ltr;
+            display: inline-block;
+            unicode-bidi: isolate;
+            white-space: nowrap;
+            font-weight: 800;
+            color: var(--gold-bright);
+            padding: 0 3px;
+        }
+
+        #confetti-layer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 95;
+            overflow: hidden;
+        }
+
+        .confetti-piece {
+            position: absolute;
+            top: -20px;
+            border-radius: 3px;
+            animation: fallConfetti linear forwards;
+        }
+
+        @keyframes fallConfetti {
+            0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+        }
+
+        header {
+            background: rgba(6, 10, 26, 0.94);
+            backdrop-filter: blur(12px);
+            border-bottom: 1.5px solid rgba(245, 185, 66, 0.65);
+            padding: 8px 14px;
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.5);
+        }
+
+        .top-bar-inner {
+            max-width: 1260px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .brand-compact {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .brand-badge {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #f5b942, #d97706);
+            color: #060918;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.15rem;
+            font-weight: 900;
+            flex-shrink: 0;
+            box-shadow: 0 0 12px rgba(245, 185, 66, 0.35);
+        }
+
+        .brand-titles h1 {
+            font-size: 0.96rem;
+            font-weight: 900;
+            color: var(--gold-bright);
+            line-height: 1.25;
+        }
+
+        .brand-titles .author-sub {
+            font-size: 0.74rem;
+            color: #67e8f9;
+            font-weight: 800;
+            line-height: 1.3;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            scrollbar-width: none;
+            padding-bottom: 2px;
+        }
+
+        .header-controls::-webkit-scrollbar { display: none; }
+
+        .h-btn {
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            padding: 6px 10px;
+            border-radius: 9px;
+            font-weight: 800;
+            font-size: 0.76rem;
+            cursor: pointer;
+            color: #fff;
+            white-space: nowrap;
+            transition: transform 0.15s ease, filter 0.15s ease;
+        }
+
+        .h-btn:hover { transform: translateY(-1px); filter: brightness(1.08); }
+        .btn-units { background: linear-gradient(135deg, #4338ca, #312e81); }
+        .btn-streak { background: linear-gradient(135deg, #0284c7, #0369a1); }
+        .btn-full { background: linear-gradient(135deg, #2563eb, #1e40af); }
+        .btn-save { background: linear-gradient(135deg, #059669, #065f46); }
+
+        .hub-screen {
+            display: block;
+            max-width: 1200px;
+            width: 100%;
+            margin: 12px auto 16px;
+            padding: 0 12px;
+            flex: 1;
+        }
+
+        .hero-deck {
+            background: linear-gradient(125deg, rgba(17, 29, 71, 0.96), rgba(9, 16, 42, 0.96));
+            border: 1.5px solid rgba(245, 185, 66, 0.75);
+            border-radius: 18px;
+            padding: 14px 16px;
+            margin-bottom: 12px;
+            display: grid;
+            grid-template-columns: 1.3fr 1fr;
+            gap: 14px;
+            align-items: center;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
+        }
+
+        @media (max-width: 820px) {
+            .hero-deck { grid-template-columns: 1fr; padding: 12px 14px; gap: 10px; }
+        }
+
+        .hero-kicker {
+            display: inline-block;
+            background: rgba(34, 211, 238, 0.14);
+            border: 1px solid rgba(34, 211, 238, 0.45);
+            color: #a5f3fc;
+            font-size: 0.72rem;
+            font-weight: 800;
+            padding: 2px 10px;
+            border-radius: 999px;
+            margin-bottom: 6px;
+        }
+
+        .hero-deck h2 {
+            color: var(--gold);
+            font-size: 1.02rem;
+            font-weight: 900;
+            margin-bottom: 4px;
+            line-height: 1.45;
+        }
+
+        .hero-deck p {
+            color: #e2e8f0;
+            font-size: 0.81rem;
+            line-height: 1.55;
+            margin-bottom: 8px;
+        }
+
+        .features-strip {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+
+        .feat-chip {
+            background: rgba(245, 185, 66, 0.11);
+            border: 1px solid rgba(245, 185, 66, 0.35);
+            color: var(--gold-bright);
+            padding: 2px 9px;
+            border-radius: 999px;
+            font-size: 0.7rem;
+            font-weight: 800;
+        }
+
+        .hero-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .mega-start-btn {
+            background: linear-gradient(135deg, #b45309, #d97706, #92400e);
+            border: 1.5px solid var(--gold-bright);
+            border-radius: 14px;
+            padding: 10px 14px;
+            color: #fffbeb;
+            cursor: pointer;
+            text-align: center;
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+            box-shadow: 0 5px 16px rgba(245, 185, 66, 0.24);
+        }
+
+        .mega-start-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(245, 185, 66, 0.38); }
+        .mega-start-btn strong { display: block; font-size: 0.92rem; font-weight: 900; }
+        .mega-start-btn span { display: block; font-size: 0.73rem; color: var(--gold-bright); margin-top: 2px; font-weight: 700; }
+
+        .sprint-start-btn {
+            background: linear-gradient(135deg, rgba(8, 145, 178, 0.28), rgba(109, 40, 217, 0.28));
+            border: 1.5px solid var(--cyan);
+            border-radius: 12px;
+            padding: 8px 12px;
+            color: #ecfeff;
+            cursor: pointer;
+            font-weight: 800;
+            font-size: 0.79rem;
+            transition: transform 0.18s ease, border-color 0.18s ease;
+        }
+
+        .sprint-start-btn:hover { transform: translateY(-1px); border-color: var(--gold); }
+
+        .grade-selector-bar {
+            background: rgba(11, 18, 46, 0.96);
+            border: 1.5px solid rgba(59, 130, 246, 0.45);
+            border-radius: 16px;
+            padding: 10px 12px;
+            margin-bottom: 12px;
+        }
+
+        .stage-group-label {
+            font-size: 0.76rem;
+            font-weight: 800;
+            color: #67e8f9;
+            margin-bottom: 6px;
+            display: block;
+        }
+
+        .grade-tabs-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+
+        .grade-tabs-row:last-child { margin-bottom: 0; }
+
+        .grade-tab-btn {
+            background: rgba(20, 32, 74, 0.9);
+            border: 1.5px solid rgba(148, 163, 184, 0.35);
+            color: #e2e8f0;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.16s ease;
+        }
+
+        .grade-tab-btn:hover { border-color: var(--gold); color: var(--gold-bright); }
+        .grade-tab-btn.active {
+            background: linear-gradient(135deg, #f5b942, #d97706);
+            border-color: var(--gold-bright);
+            color: #060918;
+            font-weight: 900;
+            box-shadow: 0 0 12px rgba(245, 185, 66, 0.35);
+        }
+
+        .section-heading {
+            margin: 10px 0 8px;
+            padding: 7px 12px;
+            border-radius: 10px;
+            background: rgba(245, 185, 66, 0.12);
+            border-right: 4px solid var(--gold);
+            color: var(--gold-bright);
+            font-size: 0.9rem;
+            font-weight: 900;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .units-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .unit-box {
+            background: rgba(13, 21, 52, 0.95);
+            border: 1.5px solid rgba(59, 130, 246, 0.42);
+            border-radius: 14px;
+            overflow: hidden;
+            transition: border-color 0.2s ease;
+        }
+
+        .unit-box.open { border-color: var(--gold); }
+
+        .unit-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 10px 12px;
+            background: linear-gradient(90deg, rgba(21, 35, 84, 0.98), rgba(12, 20, 48, 0.98));
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .unit-toggle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1 1 auto;
+            min-width: 0;
+            background: none;
+            border: none;
+            color: var(--gold);
+            font-size: 0.89rem;
+            font-weight: 800;
+            text-align: right;
+            cursor: pointer;
+            line-height: 1.45;
+        }
+
+        .unit-title-txt { overflow-wrap: anywhere; word-break: break-word; }
+        .chev { font-size: 0.8rem; color: var(--gold-bright); transition: transform 0.22s ease; flex-shrink: 0; }
+        .unit-box.open .chev { transform: rotate(-90deg); }
+
+        .unit-meta-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+        .pill-count {
+            background: rgba(34, 211, 238, 0.14);
+            border: 1px solid rgba(34, 211, 238, 0.4);
+            color: #a5f3fc;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 0.7rem;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .unit-exam-quick {
+            background: rgba(16, 185, 129, 0.2);
+            border: 1px solid var(--emerald);
+            color: #6ee7b7;
+            padding: 4px 9px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .unit-exam-quick:hover { background: var(--emerald); color: #052e16; }
+
+        @media (max-width: 560px) {
+            .unit-head { flex-wrap: wrap; }
+            .unit-toggle { width: 100%; flex: 1 1 100%; }
+            .unit-meta-actions { width: 100%; padding-right: 16px; }
+        }
+
+        .unit-body {
+            display: none;
+            padding: 10px 12px 12px;
+            background: rgba(8, 13, 34, 0.96);
+            border-top: 1px solid rgba(245, 185, 66, 0.2);
+        }
+
+        .unit-box.open .unit-body { display: block; animation: fadeSlide 0.2s ease; }
+
+        .lessons-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 7px;
+        }
+
+        .lesson-card-btn {
+            background: linear-gradient(90deg, #111c44, #1b2c66);
+            border: 1px solid rgba(96, 165, 250, 0.42);
+            color: #f8fafc;
+            padding: 9px 11px;
+            border-radius: 10px;
+            font-size: 0.83rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            text-align: right;
+            transition: all 0.16s ease;
+            width: 100%;
+        }
+
+        .lesson-card-btn:hover { border-color: var(--gold); background: linear-gradient(90deg, #1b2c66, #273e91); }
+
+        .lesson-card-btn.end-unit-exam {
+            background: linear-gradient(90deg, #78350f, #b45309, #92400e);
+            border: 1.5px solid var(--gold);
+            color: #fffbeb;
+            grid-column: 1 / -1;
+            margin-top: 3px;
+            padding: 10px 12px;
+        }
+
+        .badge-mini {
+            background: rgba(245, 185, 66, 0.18);
+            color: var(--gold-bright);
+            padding: 2px 7px;
+            border-radius: 7px;
+            font-size: 0.7rem;
+            font-weight: 800;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .game-screen {
+            display: none;
+            max-width: 1120px;
+            width: 100%;
+            margin: 10px auto 14px;
+            padding: 0 12px;
+            flex: 1;
+            align-items: flex-start;
+        }
+
+        .arena {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .ladder-ribbon {
+            background: rgba(10, 16, 40, 0.95);
+            border: 1.5px solid rgba(96, 165, 250, 0.42);
+            border-radius: 13px;
+            padding: 7px 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            overflow-x: auto;
+            scrollbar-width: thin;
+            scrollbar-color: var(--gold) rgba(15, 23, 42, 0.6);
+        }
+
+        .ladder-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.73rem;
+            font-weight: 800;
+            white-space: nowrap;
+            background: rgba(30, 41, 59, 0.75);
+            color: #94a3b8;
+            border: 1px solid transparent;
+            flex-shrink: 0;
+        }
+
+        .ladder-chip.safe { border-color: rgba(34, 211, 238, 0.35); color: #e2e8f0; }
+        .ladder-chip.cleared { background: rgba(21, 128, 61, 0.28); color: #86efac; border-color: rgba(74, 222, 128, 0.35); }
+        .ladder-chip.current { background: var(--gold); color: #060918; font-weight: 900; border-color: var(--gold-bright); box-shadow: 0 0 12px rgba(245, 185, 66, 0.4); }
+
+        .hud-bar {
+            background: rgba(14, 24, 58, 0.94);
+            border: 1.5px solid rgba(245, 185, 66, 0.42);
+            border-radius: 13px;
+            padding: 8px 12px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.82rem;
+            font-weight: 800;
+        }
+
+        .hud-left { color: var(--gold-bright); }
+        .hud-stats { display: flex; flex-wrap: wrap; gap: 6px; }
+
+        .stat-pill {
+            background: rgba(30, 41, 59, 0.9);
+            border: 1px solid rgba(148, 163, 184, 0.32);
+            padding: 2px 9px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            color: #e2e8f0;
+        }
+
+        .stat-pill.combo-on { border-color: var(--cyan); color: #a5f3fc; background: rgba(8, 145, 178, 0.25); }
+        .stat-pill.timer-warn { border-color: var(--rose); color: #fecdd3; background: rgba(190, 18, 60, 0.28); }
+
+        .lifeline-row { display: flex; justify-content: center; flex-wrap: wrap; gap: 7px; }
+
+        .life-btn {
+            background: radial-gradient(circle at top, #1e3a8a, #0b132b);
+            border: 1.5px solid var(--gold);
+            color: var(--gold-bright);
+            padding: 6px 11px;
+            border-radius: 999px;
+            font-weight: 800;
+            font-size: 0.78rem;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+
+        .life-btn:hover:not(:disabled) { background: var(--gold); color: #060918; }
+        .life-btn.special-life { border-color: var(--cyan); color: #a5f3fc; }
+        .life-btn.special-life:hover:not(:disabled) { background: var(--cyan); color: #060918; }
+        .life-btn:disabled { opacity: 0.34; cursor: not-allowed; text-decoration: line-through; border-color: #64748b; }
+
+        .notice-box {
+            border-radius: 12px;
+            padding: 8px 12px;
+            text-align: center;
+            font-weight: 800;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            display: none;
+            animation: fadeSlide 0.22s ease;
+        }
+
+        .hint-panel { background: rgba(245, 185, 66, 0.15); border: 1.5px solid var(--gold); color: var(--gold-bright); }
+        .celeb-panel { background: linear-gradient(90deg, rgba(21, 128, 61, 0.35), rgba(245, 185, 66, 0.22), rgba(21, 128, 61, 0.35)); border: 2px solid #4ade80; color: #dcfce7; }
+
+        .q-card {
+            background: linear-gradient(180deg, #162454 0%, #0a112c 100%);
+            border: 2px solid var(--gold);
+            border-radius: 18px;
+            padding: 22px 16px 16px;
+            text-align: center;
+            font-size: 1.06rem;
+            font-weight: 700;
+            line-height: 1.75;
+            box-shadow: 0 0 20px rgba(37, 99, 235, 0.3);
+            position: relative;
+        }
+
+        .q-top-tag {
+            position: absolute;
+            top: -12px;
+            right: 16px;
+            background: var(--gold);
+            color: #060918;
+            padding: 2px 11px;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 900;
+        }
+
+        .q-mode-tag {
+            position: absolute;
+            top: -12px;
+            left: 16px;
+            background: linear-gradient(135deg, #0891b2, #4f46e5);
+            color: #fff;
+            padding: 2px 10px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 800;
+        }
+
+        .choices-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 9px;
+        }
+
+        @media (max-width: 620px) { .choices-grid { grid-template-columns: 1fr; } }
+
+        .choice-btn {
+            background: linear-gradient(90deg, #111c44 0%, #1d2f70 50%, #111c44 100%);
+            border: 1.8px solid rgba(96, 165, 250, 0.52);
+            color: #fff;
+            padding: 10px 14px;
+            border-radius: 32px;
+            font-size: 0.94rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: right;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.16s ease;
+            width: 100%;
+        }
+
+        .choice-btn:hover:not(:disabled) { border-color: var(--gold); background: linear-gradient(90deg, #1d2f70 0%, #2b45a3 50%, #1d2f70 100%); }
+        .choice-letter { color: var(--gold); font-weight: 900; flex-shrink: 0; }
+        .choice-btn.picked { background: var(--pending); border-color: #fff; }
+        .choice-btn.right-ans { background: var(--correct) !important; border-color: #86efac !important; animation: glowPulse 0.55s infinite alternate; }
+        .choice-btn.wrong-ans { background: var(--wrong) !important; border-color: #fda4af !important; }
+        .choice-btn.eliminated { visibility: hidden; pointer-events: none; }
+
+        .steps-card {
+            background: rgba(12, 20, 42, 0.97);
+            border: 2px solid var(--cyan);
+            border-radius: 15px;
+            padding: 13px 15px;
+            display: none;
+            animation: fadeSlide 0.25s ease;
+        }
+
+        .steps-head {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding-bottom: 7px;
+            margin-bottom: 9px;
+            border-bottom: 1px solid rgba(34, 211, 238, 0.3);
+        }
+
+        .steps-head strong { color: #67e8f9; font-size: 0.9rem; }
+        .steps-ul { list-style: none; display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+        .steps-ul li { background: rgba(30, 41, 59, 0.9); border-right: 3.5px solid var(--gold); padding: 7px 11px; border-radius: 8px; font-size: 0.86rem; line-height: 1.6; }
+        .steps-btns { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+        .act-swap { background: linear-gradient(135deg, #f59e0b, #d97706); color: #060918; border: none; padding: 7px 13px; border-radius: 9px; font-weight: 800; font-size: 0.82rem; cursor: pointer; }
+        .act-next { background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; border: none; padding: 7px 13px; border-radius: 9px; font-weight: 800; font-size: 0.82rem; cursor: pointer; }
+
+        .end-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(4, 7, 19, 0.92);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            padding: 16px;
+        }
+
+        .end-card {
+            background: linear-gradient(135deg, #162454, #090f26);
+            border: 2.5px solid var(--gold);
+            border-radius: 20px;
+            padding: 22px 18px;
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 0 34px rgba(245, 185, 66, 0.35);
+        }
+
+        .end-card h2 { color: var(--gold); font-size: 1.3rem; margin-bottom: 8px; line-height: 1.45; }
+        .end-card p { font-size: 0.92rem; line-height: 1.65; margin-bottom: 12px; }
+        .end-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 9px; }
+        .btn-gold { background: var(--gold); color: #060918; border: none; padding: 9px 16px; border-radius: 999px; font-weight: 900; font-size: 0.86rem; cursor: pointer; }
+        .btn-green { background: linear-gradient(135deg, #10b981, #059669); color: #fff; border: none; padding: 9px 16px; border-radius: 999px; font-weight: 800; font-size: 0.86rem; cursor: pointer; }
+
+        footer {
+            text-align: center;
+            padding: 10px 12px;
+            font-size: 0.8rem;
+            color: #cbd5e1;
+            border-top: 1px solid rgba(245, 185, 66, 0.25);
+            background: rgba(6, 9, 24, 0.95);
+            line-height: 1.6;
+        }
+
+        footer .credits-line {
+            color: var(--gold-bright);
+            font-weight: 800;
+            font-size: 0.84rem;
+        }
+
+        @keyframes glowPulse { from { transform: scale(1); } to { transform: scale(1.015); } }
+        @keyframes fadeSlide { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+<div id="confetti-layer"></div>
+
+<header>
+    <div class="top-bar-inner">
+        <div class="brand-compact">
+            <div class="brand-badge">⚡</div>
+            <div class="brand-titles">
+                <h1>تحدّي المليون المبتكر • 1 ابتدائي إلى 3 إعدادي</h1>
+                <div class="author-sub">إعداد: الأستاذ محمد عبد الوهاب — معلم خبير رياضيات بالأزهر الشريف</div>
+            </div>
+        </div>
+        <div class="header-controls">
+            <button class="h-btn btn-units" type="button" onclick="openHub()">📚 المراحل والوحدات</button>
+            <button class="h-btn btn-streak" type="button" onclick="startSpeedChallengeForCurrentGrade()">⚡ تحدّي السرعة</button>
+            <button class="h-btn btn-full" type="button" onclick="toggleFullScreen()">🖥️ ملء الشاشة</button>
+            <button class="h-btn btn-save" type="button" onclick="downloadGame()">⬇️ تحميل</button>
+        </div>
+    </div>
+</header>
+
+<section class="hub-screen" id="hub-screen" style="display: block;">
+    <div class="hero-deck">
+        <div>
+            <span class="hero-kicker">منهج رياضيات الترم الأول • (2026 / 2027)</span>
+            <h2>منصة تحدّي المليون الشاملة من أولى ابتدائي إلى ثالثة إعدادي</h2>
+            <p>
+                اختر الصف الدراسي من الأسفل لاستعراض وحدات ودروس <strong>الفصل الدراسي الأول (2026 / 2027)</strong> والتدرب على أي درس أو خوض امتحان وحدة أو امتحان شامل للمرحلة بأسئلة متجددة وشرح خطوة بخطوة.
+            </p>
+            <div class="features-strip">
+                <span class="feat-chip">🎓 9 صفوف دراسية</span>
+                <span class="feat-chip">♾️ أسئلة متجددة</span>
+                <span class="feat-chip">🔥 سلسلة إجابات</span>
+                <span class="feat-chip">⏱️ مؤقّت ذكي</span>
+                <span class="feat-chip">🛡️ فرصة ثانية</span>
+            </div>
+        </div>
+
+        <div class="hero-actions">
+            <button class="mega-start-btn" type="button" id="mega-grade-btn" onclick="startGradeExam(currentGradeId)">
+                <strong id="mega-grade-title">🏆 الامتحان الشامل للصف الثاني الإعدادي (الترم الأول 2026 / 2027)</strong>
+                <span id="mega-grade-sub">15 سؤالاً متنوعاً من وحدات الترم الأول • توليد متجدد ♾️</span>
+            </button>
+            <button class="sprint-start-btn" type="button" onclick="startSpeedChallengeForCurrentGrade()">
+                ⚡ تحدّي السرعة والتركيز للصف المختار (30 ثانية لكل سؤال)
+            </button>
+        </div>
+    </div>
+
+    <div class="grade-selector-bar" aria-label="اختيار الصف الدراسي">
+        <span class="stage-group-label">المرحلة الابتدائية (الفصل الدراسي الأول 2026 / 2027):</span>
+        <div class="grade-tabs-row" id="primary-tabs"><button type="button" class="grade-tab-btn">الأول الابتدائي</button><button type="button" class="grade-tab-btn">الثاني الابتدائي</button><button type="button" class="grade-tab-btn">الثالث الابتدائي</button><button type="button" class="grade-tab-btn">الرابع الابتدائي</button><button type="button" class="grade-tab-btn">الخامس الابتدائي</button><button type="button" class="grade-tab-btn">السادس الابتدائي</button></div>
+
+        <span class="stage-group-label">المرحلة الإعدادية (الفصل الدراسي الأول 2026 / 2027):</span>
+        <div class="grade-tabs-row" id="prep-tabs"><button type="button" class="grade-tab-btn">الأول الإعدادي</button><button type="button" class="grade-tab-btn active">الثاني الإعدادي</button><button type="button" class="grade-tab-btn">الثالث الإعدادي</button></div>
+    </div>
+
+    <div id="units-root"><div class="section-heading"><span>فهرس منهج رياضيات الصف الثاني الإعدادي — الترم الأول 2026 / 2027</span><span>4 وحدات</span></div><div class="units-list"><div class="unit-box open" id="unit-box-p2_u1"><div class="unit-head"><button type="button" class="unit-toggle"><span class="chev">◀</span><span class="unit-title-txt">الوحدة الأولى: الأعداد والعمليات عليها</span></button><div class="unit-meta-actions"><span class="pill-count">5 دروس</span><button type="button" class="unit-exam-quick">امتحان الوحدة ♾️</button></div></div><div class="unit-body"><div class="lessons-grid"><button type="button" class="lesson-card-btn"><span>1-1 الأعداد الحقيقية</span><span class="badge-mini">تدريب ♾️</span></button><button type="button" class="lesson-card-btn"><span>1-2 الفترات والعمليات عليها</span><span class="badge-mini">تدريب ♾️</span></button><button type="button" class="lesson-card-btn"><span>1-3 العمليات على الأعداد الحقيقية</span><span class="badge-mini">تدريب ♾️</span></button><button type="button" class="lesson-card-btn"><span>1-4 قوانين الجذور التربيعية والتكعيبية</span><span class="badge-mini">تدريب ♾️</span></button><button type="button" class="lesson-card-btn"><span>1-5 قوانين الأسس في الأعداد الحقيقية</span><span class="badge-mini">تدريب ♾️</span></button><button type="button" class="lesson-card-btn end-unit-exam"><span>📝 امتحان شامل على الوحدة الأولى: الأعداد والعمليات عليها</span><span class="badge-mini">15 سؤالاً ♾️</span></button></div></div></div><div class="unit-box" id="unit-box-p2_u2"><div class="unit-head"><button type="button" class="unit-toggle"><span class="chev">◀</span><span class="unit-title-txt">الوحدة الثانية: الجبر (التحليل)</span></button><div class="unit-meta-actions"><span class="pill-count">4 دروس</span><button type="button" class="unit-exam-quick">امتحان الوحدة ♾️</button></div></div><div class="unit-body"><div class="lessons-grid"><button type="button" class="lesson-card-btn"><span>2-1 التحليل بإخراج العامل المشترك الأعلى</span><span class="badge-mini">تدريب ♾️</span></button><button type="button" class="lesson-card-btn"><span>2-2 تحليل ثلاثية الحدود</span><span class="badge-mini">تدريب ♾️</span></button><button type="button" class="lesson-card-btn"><span>2-3 تحليل الحالات الخاصة</span><span class="badge-mini">تدريب ♾️</span></button><button type="button" class="lesson-card-btn"><span>2-4 التحليل بالتقسيم</span><span class="badge-mini">تدريب ♾️</span></button><button type="button" class="lesson-card-btn end-unit-exam"><span>📝 امتحان شامل على الوحدة الثانية: الجبر (التحليل)</span><span class="badge-mini">15 سؤالاً ♾️</span></button></div></div></div><div class="unit-box" id="unit-box-p2_u3"><div class="unit-head"><button type="button" class="unit-toggle"><span class="chev">◀</span><span class="unit-title-txt">الوحدة الثالثة: الهندسة</span></button><div class="unit-meta-actions"><span class="pill-count">6 دروس</span><button type="button" class="unit-exam-quick">امتحان الوحدة ♾️</button></div></div><div class="unit-body"><div class="lessons-grid"><button type="button" class="lesson-card-btn"><span>3-1 التطابق</span><span class="badge-mini">تدريب ♾️</span></button><button type="button" class="lesson-card-btn"><span>3-2 نظرية فيثاغورس وعكسها</span><span class="badge-mini">تدريب ♾️</span></button><button type="button" class="lesson-card-btn"><span>3-3 تطبيقات التوازي</span><span class="badge-mini">تدريب ♾️</span></button><button type="button" class="lesson-card-btn"><span>3-4 متوسطات المثلث</span><span class="badge-mini">تدريب ♾️</span></button><button type="button" class="lesson-card-btn"><span>3-5 المثلث المتساوي الساقين</span><span class="badge-mini">تدريب ♾️</span></button><button type="button" class="lesson-card-btn"><span>3-6 الزوايا الداخلة والخارجة للمضلعات</span><span class="badge-mini">تدريب ♾️</span></button><button type="button" class="lesson-card-btn end-unit-exam"><span>📝 امتحان شامل على الوحدة الثالثة: الهندسة</span><span class="badge-mini">15 سؤالاً ♾️</span></button></div></div></div><div class="unit-box" id="unit-box-p2_u4"><div class="unit-head"><button type="button" class="unit-toggle"><span class="chev">◀</span><span class="unit-title-txt">الوحدة الرابعة: الإحصاء</span></button><div class="unit-meta-actions"><span class="pill-count">2 دروس</span><button type="button" class="unit-exam-quick">امتحان الوحدة ♾️</button></div></div><div class="unit-body"><div class="lessons-grid"><button type="button" class="lesson-card-btn"><span>4-1 الجدول التكراري المتجمع الصاعد وتمثيله بيانياً</span><span class="badge-mini">تدريب ♾️</span></button><button type="button" class="lesson-card-btn"><span>4-2 مقاييس النزعة المركزية للجدول التكراري في المجموعات</span><span class="badge-mini">تدريب ♾️</span></button><button type="button" class="lesson-card-btn end-unit-exam"><span>📝 امتحان شامل على الوحدة الرابعة: الإحصاء</span><span class="badge-mini">15 سؤالاً ♾️</span></button></div></div></div></div></div>
+</section>
+
+<section class="game-screen" id="game-screen" style="display: none;">
+    <div class="arena">
+        <div class="ladder-ribbon" id="ladder-ribbon" aria-label="سلم الجوائز"></div>
+
+        <div class="hud-bar">
+            <div class="hud-left" id="hud-path">الصف الثاني الإعدادي • الترم الأول</div>
+            <div class="hud-stats">
+                <span class="stat-pill" id="hud-points">النقاط: 0</span>
+                <span class="stat-pill" id="hud-combo">السلسلة: 0 🔥</span>
+                <span class="stat-pill" id="hud-timer">الوقت: 30 ث</span>
+            </div>
+        </div>
+
+        <div class="lifeline-row">
+            <button class="life-btn" type="button" id="life-5050" onclick="apply5050()">✂️ حذف إجابتين (50:50)</button>
+            <button class="life-btn" type="button" id="life-hint" onclick="applyHint()">💡 مفتاح الحل</button>
+            <button class="life-btn special-life" type="button" id="life-second" onclick="applySecondChance()">🛡️ فرصة ثانية</button>
+            <button class="life-btn" type="button" id="life-regen" onclick="applyRegenerate()">🔄 سؤال جديد</button>
+        </div>
+
+        <div class="notice-box hint-panel" id="hint-panel"></div>
+        <div class="notice-box celeb-panel" id="celeb-panel"></div>
+
+        <div class="q-card">
+            <span class="q-top-tag" id="q-step-tag">السؤال 1 من 15</span>
+            <span class="q-mode-tag" id="q-branch-tag">رياضيات الترم الأول</span>
+            <div id="q-text">جاري تجهيز السؤال...</div>
+        </div>
+
+        <div class="choices-grid" id="choices-grid"></div>
+
+        <div class="steps-card" id="steps-card">
+            <div class="steps-head">
+                <strong>📘 خطوات الحل النموذجية:</strong>
+                <span id="right-answer-label" style="color:#4ade80; font-weight:800;"></span>
+            </div>
+            <ul class="steps-ul" id="steps-ul"></ul>
+            <div class="steps-btns">
+                <button class="act-swap" type="button" onclick="replaceCurrentQuestion()">🔁 استبدال بسؤال جديد</button>
+                <button class="act-next" type="button" onclick="goNextQuestion()">السؤال التالي ⬅️</button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="end-overlay" id="end-overlay" style="display: none;">
+    <div class="end-card">
+        <h2 id="end-title">أحسنت يا بطل!</h2>
+        <p id="end-desc"></p>
+        <p style="font-size:0.84rem; color:var(--gold-bright);">إعداد: الأستاذ محمد عبد الوهاب — معلم خبير رياضيات بالأزهر الشريف</p>
+        <div class="end-actions">
+            <button class="btn-gold" type="button" onclick="replayCurrent()">جولة جديدة بأسئلة متجددة 🔁</button>
+            <button class="btn-green" type="button" onclick="openHub()">العودة للمراحل والوحدات 🏠</button>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <div class="credits-line">إعداد: الأستاذ محمد عبد الوهاب — معلم خبير رياضيات بالأزهر الشريف</div>
+    <div>جميع الحقوق محفوظة © 2026 / 2027 • من الصف الأول الابتدائي إلى الصف الثالث الإعدادي (الترم الأول)</div>
+</footer>
+
+<script>
+(function() {
+    const prizes = [
+        "100 جنيه", "200 جنيه", "300 جنيه", "500 جنيه", "1,000 جنيه ★",
+        "2,000 جنيه", "4,000 جنيه", "8,000 جنيه", "16,000 جنيه", "32,000 جنيه ★",
+        "64,000 جنيه", "125,000 جنيه", "250,000 جنيه", "500,000 جنيه", "1,000,000 جنيه 🏆"
+    ];
+
+    const praiseLines = [
+        "🎉 إجابة دقيقة وخطوة ثابتة نحو المليون!",
+        "⚡ سرعة وتركيز ممتازان! استمر في السلسلة!",
+        "🌟 تفكير رياضي دقيق، أحسنت!",
+        "🏆 برافو عليك! إتقان واضح لمنهج الترم الأول!"
+    ];
+
+    function randInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function makeOptions(correctValue, genWrongFn) {
+        const rightStr = String(correctValue);
+        const set = new Set([rightStr]);
+        const list = [rightStr];
+        let safety = 0;
+        while (list.length < 4 && safety < 160) {
+            safety++;
+            const candidate = String(genWrongFn());
+            if (!set.has(candidate) && candidate.trim() !== "") {
+                set.add(candidate);
+                list.push(candidate);
+            }
+        }
+        for (let i = list.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            const tmp = list[i];
+            list[i] = list[j];
+            list[j] = tmp;
+        }
+        return {
+            options: list,
+            answer: list.indexOf(rightStr)
+        };
+    }
+
+    function genAddSub(branchName, minN, maxN, isSub) {
+        const b = randInt(minN, maxN);
+        const a = isSub ? (b + randInt(1, maxN)) : randInt(minN, maxN);
+        const ans = isSub ? (a - b) : (a + b);
+        const sym = isSub ? "-" : "+";
+        const pack = makeOptions(ans, () => String(Math.max(0, ans + randInt(-4, 5))));
+        return {
+            branch: branchName,
+            q: "احسب ناتج العملية الحسابية: <span class='ltr-math'>" + a + " " + sym + " " + b + "</span>",
+            options: pack.options,
+            answer: pack.answer,
+            hint: isSub ? ("اطرح " + b + " من " + a + " خطوة بخطوة.") : ("اجمع " + a + " و " + b + " بدقة."),
+            steps: [
+                "الخطوة 1: نحدد العملية الحسابية وهي (" + (isSub ? "الطرح" : "الجمع") + ").",
+                "الخطوة 2: نحسب " + a + " " + sym + " " + b + " = " + ans + ".",
+                "الخطوة 3: إذن الإجابة الصحيحة هي (" + ans + ")."
+            ]
+        };
+    }
+
+    function genMulDiv(branchName, aMin, aMax, bMin, bMax, isDiv) {
+        const b = randInt(bMin, bMax);
+        const qVal = randInt(aMin, aMax);
+        const a = isDiv ? (b * qVal) : randInt(aMin, aMax);
+        const ans = isDiv ? qVal : (a * b);
+        const sym = isDiv ? "÷" : "×";
+        const pack = makeOptions(ans, () => String(Math.max(1, ans + randInt(-5, 6))));
+        return {
+            branch: branchName,
+            q: "أوجد الناتج: <span class='ltr-math'>" + a + " " + sym + " " + b + "</span>",
+            options: pack.options,
+            answer: pack.answer,
+            hint: isDiv ? ("ما العدد الذي إذا ضُرب في " + b + " كان الناتج " + a + "؟") : ("كرّر الجمع أو استعمل جدول الضرب لـ " + a + " و " + b + "."),
+            steps: [
+                "الخطوة 1: نطبق قاعدة " + (isDiv ? "القسمة" : "الضرب") + " على العددين.",
+                "الخطوة 2: " + a + " " + sym + " " + b + " = " + ans + ".",
+                "الخطوة 3: الناتج النهائي هو (" + ans + ")."
+            ]
+        };
+    }
+
+    function genShapeFact(branchName) {
+        const shapes = [
+            { name: "المربع", sides: "4 أضلاع متساوية", ans: "4" },
+            { name: "المثلث", sides: "3 أضلاع", ans: "3" },
+            { name: "الخماسي", sides: "5 أضلاع", ans: "5" },
+            { name: "السداسي", sides: "6 أضلاع", ans: "6" }
+        ];
+        const s = shapes[randInt(0, shapes.length - 1)];
+        const pack = makeOptions(s.ans, () => String(randInt(3, 8)));
+        return {
+            branch: branchName,
+            q: "كم عدد أضلاع الشكل الهندسي المعروف باسم («" + s.name + "» ذي " + s.sides + ")؟",
+            options: pack.options,
+            answer: pack.answer,
+            hint: "عدّ أضلاع الشكل الهندسي المذكور.",
+            steps: [
+                "الخطوة 1: الشكل هو " + s.name + ".",
+                "الخطوة 2: عدد أضلاعه يساوي " + s.ans + ".",
+                "الخطوة 3: الإجابة الصحيحة هي (" + s.ans + ")."
+            ]
+        };
+    }
+
+    function genPlaceValue(branchName) {
+        const h = randInt(1, 9);
+        const t = randInt(0, 9);
+        const u = randInt(0, 9);
+        const num = h * 100 + t * 10 + u;
+        const ans = String(h * 100);
+        const pack = makeOptions(ans, () => String([h, h * 10, h * 100, t * 10 || 20, u || 5][randInt(0, 4)]));
+        return {
+            branch: branchName,
+            q: "ما القيمة المكانية للرقم <span class='ltr-math'>" + h + "</span> في العدد <span class='ltr-math'>" + num + "</span>؟",
+            options: pack.options,
+            answer: pack.answer,
+            hint: "الرقم " + h + " يقع في خانة المئات؛ إذن قيمته " + h + " × 100.",
+            steps: [
+                "الخطوة 1: نحدد موقع الرقم " + h + " في العدد " + num + " وهو خانة المئات.",
+                "الخطوة 2: قيمة المئات = " + h + " × 100 = " + ans + ".",
+                "الخطوة 3: الإجابة الصحيحة هي (" + ans + ")."
+            ]
+        };
+    }
+
+    function genFractionOrDecimal(branchName) {
+        const den = [2, 4, 5, 10][randInt(0, 3)];
+        const n1 = randInt(1, den - 1);
+        const n2 = randInt(1, den - 1);
+        const sum = n1 + n2;
+        const ans = sum <= den ? (sum + "/" + den) : (n1 + "/" + den);
+        const displayNum = sum <= den ? (n1 + "/" + den + " + " + n2 + "/" + den) : (n1 + "/" + den + " + 0");
+        const pack = makeOptions(ans, () => (randInt(1, den + 2) + "/" + den));
+        return {
+            branch: branchName,
+            q: "أوجد ناتج الجمع: <span class='ltr-math'>" + displayNum + "</span>",
+            options: pack.options,
+            answer: pack.answer,
+            hint: "المقامات متحدة؛ نجمع البسطين ونترك المقام كما هو.",
+            steps: [
+                "الخطوة 1: المقام مشترك وهو " + den + ".",
+                "الخطوة 2: نجمع البسطين مع بقاء المقام ثابتاً.",
+                "الخطوة 3: الناتج هو (" + ans + ")."
+            ]
+        };
+    }
+
+    function genLinearEq(branchName) {
+        const a = randInt(2, 6);
+        const x = randInt(2, 10);
+        const b = randInt(1, 12);
+        const c = a * x + b;
+        const ans = String(x);
+        const pack = makeOptions(ans, () => String(Math.max(1, x + randInt(-3, 4))));
+        return {
+            branch: branchName,
+            q: "أوجد قيمة <span class='ltr-math'>x</span> في المعادلة: <span class='ltr-math'>" + a + "x + " + b + " = " + c + "</span>",
+            options: pack.options,
+            answer: pack.answer,
+            hint: "اطرح " + b + " من الطرفين أولاً ثم اقسم على " + a + ".",
+            steps: [
+                "الخطوة 1: نطرح " + b + " من الطرفين: " + a + "x = " + (c - b) + ".",
+                "الخطوة 2: نقسم على " + a + ": x = " + (c - b) + " ÷ " + a + " = " + x + ".",
+                "الخطوة 3: إذن قيمة x هي (" + ans + ")."
+            ]
+        };
+    }
+
+    function genGeomAngle(branchName, mode) {
+        if (mode === "comp") {
+            const ang = randInt(20, 70);
+            const ans = (90 - ang) + "°";
+            const pack = makeOptions(ans, () => (180 - ang) + "°");
+            return {
+                branch: branchName,
+                q: "ما قياس الزاوية المتممة لزاوية قياسها <span class='ltr-math'>" + ang + "°</span>؟",
+                options: pack.options,
+                answer: pack.answer,
+                hint: "مجموع قياسي الزاويتين المتتامتين يساوي 90°.",
+                steps: [
+                    "الخطوة 1: الزاويتان المتتامتان مجموع قياسهما 90°.",
+                    "الخطوة 2: 90° - " + ang + "° = " + ans + ".",
+                    "الخطوة 3: الإجابة الصحيحة هي (" + ans + ")."
+                ]
+            };
+        }
+        const ang = randInt(35, 130);
+        const ans = (180 - ang) + "°";
+        const pack = makeOptions(ans, () => (90 - (ang % 80)) + "°");
+        return {
+            branch: branchName,
+            q: "ما قياس الزاوية المكملة لزاوية قياسها <span class='ltr-math'>" + ang + "°</span>؟",
+            options: pack.options,
+            answer: pack.answer,
+            hint: "مجموع قياسي الزاويتين المتكاملتين يساوي 180°.",
+            steps: [
+                "الخطوة 1: الزاويتان المتكاملتان مجموع قياسهما 180°.",
+                "الخطوة 2: 180° - " + ang + "° = " + ans + ".",
+                "الخطوة 3: الإجابة الصحيحة هي (" + ans + ")."
+            ]
+        };
+    }
+
+    function genPrep2Question(key) {
+        if (key === "p2_u1_d1") {
+            const nonSq = [2, 3, 5, 6, 7, 10, 11, 13];
+            const n = nonSq[randInt(0, nonSq.length - 1)];
+            const ans = "ح - ن";
+            const pack = makeOptions(ans, () => ["ن", "ن′", "ط", "ص"][randInt(0, 3)]);
+            return {
+                branch: "الوحدة 1 • الأعداد والعمليات عليها",
+                q: "العدد <span class='ltr-math'>√" + n + "</span> ينتمي إلى مجموعة الأعداد غير النسبية (ن′)؛ أي إنه يساوي ........",
+                options: pack.options, answer: pack.answer,
+                hint: "ن′ = ح - ن.",
+                steps: ["الخطوة 1: √" + n + " غير نسبي.", "الخطوة 2: ن′ = ح - ن.", "الخطوة 3: الإجابة (" + ans + ")."]
+            };
+        }
+        if (key === "p2_u1_d2") {
+            const a = randInt(1, 5);
+            const b = a + randInt(2, 5);
+            const ans = "[" + a + ", " + b + "]";
+            const pack = makeOptions(ans, () => ["]" + a + ", " + b + "[", "[" + a + ", " + b + "[", "]" + a + ", " + b + "]"][randInt(0, 2)]);
+            return {
+                branch: "الوحدة 1 • الأعداد والعمليات عليها",
+                q: "الفترة المغلقة التي تبدأ بـ <span class='ltr-math'>" + a + "</span> وتنتهي بـ <span class='ltr-math'>" + b + "</span> تُكتب ........",
+                options: pack.options, answer: pack.answer,
+                hint: "الفترة المغلقة تستخدم أقواساً مربعة [ ].",
+                steps: ["الخطوة 1: الطرفان " + a + " و " + b + " ضمن الفترة.", "الخطوة 2: نستخدم [ ].", "الخطوة 3: الناتج (" + ans + ")."]
+            };
+        }
+        if (key === "p2_u1_d3") {
+            const k = randInt(2, 6);
+            const m = randInt(1, 5);
+            const ans = String(k + m);
+            const pack = makeOptions(ans, () => String(Math.max(1, (k + m) + randInt(-3, 4))));
+            return {
+                branch: "الوحدة 1 • الأعداد والعمليات عليها",
+                q: "في المقدار <span class='ltr-math'>" + k + "√2 + " + m + "√2 = a√2</span> ، ما قيمة <span class='ltr-math'>a</span>؟",
+                options: pack.options, answer: pack.answer,
+                hint: "اجمع المعاملين " + k + " و " + m + ".",
+                steps: ["الخطوة 1: الجذور متشابهة (√2).", "الخطوة 2: " + k + " + " + m + " = " + ans + ".", "الخطوة 3: a = (" + ans + ")."]
+            };
+        }
+        if (key === "p2_u1_d4") {
+            const sq = [4, 9, 16, 25, 36, 49, 64, 81, 100];
+            const n = sq[randInt(0, sq.length - 1)];
+            const r = Math.round(Math.sqrt(n));
+            const pack = makeOptions(String(r), () => String(Math.max(1, r + randInt(-2, 3))));
+            return {
+                branch: "الوحدة 1 • الأعداد والعمليات عليها",
+                q: "أوجد قيمة الجذر التربيعي الموجب: <span class='ltr-math'>√" + n + "</span>",
+                options: pack.options, answer: pack.answer,
+                hint: "ما العدد الموجب الذي مربعه " + n + "؟",
+                steps: ["الخطوة 1: نبحث عن الجذر الموجب لـ " + n + ".", "الخطوة 2: " + r + "² = " + n + ".", "الخطوة 3: الناتج (" + r + ")."]
+            };
+        }
+        if (key === "p2_u1_d5") {
+            const a = randInt(2, 5);
+            const b = randInt(2, 4);
+            const ans = a + b;
+            const pack = makeOptions(String(ans), () => String(Math.max(2, ans + randInt(-3, 4))));
+            return {
+                branch: "الوحدة 1 • الأعداد والعمليات عليها",
+                q: "إذا كان <span class='ltr-math'>x^" + a + " × x^" + b + " = x^k</span> (حيث <span class='ltr-math'>x ∈ ح*</span>)، فما قيمة <span class='ltr-math'>k</span>؟",
+                options: pack.options, answer: pack.answer,
+                hint: "عند ضرب الأساسات المتشابهة نجمع الأسس.",
+                steps: ["الخطوة 1: الأساس x مشترك.", "الخطوة 2: " + a + " + " + b + " = " + ans + ".", "الخطوة 3: k = (" + ans + ")."]
+            };
+        }
+        if (key === "p2_u2_d1") {
+            const c = randInt(2, 6);
+            const ans = c + "س(س + 1)";
+            const pack = makeOptions(ans, () => [c + "(س² + س)", "س(" + c + "س + 1)", c + "س²(س + 1)"][randInt(0, 2)]);
+            return {
+                branch: "الوحدة 2 • الجبر (التحليل)",
+                q: "حلّل بإخراج العامل المشترك الأعلى: <span class='ltr-math'>" + c + "س² + " + c + "س</span>",
+                options: pack.options, answer: pack.answer,
+                hint: "العامل المشترك الأعلى هو " + c + "س.",
+                steps: ["الخطوة 1: ع.م.أ هو " + c + "س.", "الخطوة 2: نقسم كل حد على " + c + "س.", "الخطوة 3: الناتج (" + ans + ")."]
+            };
+        }
+        if (key === "p2_u2_d2") {
+            const p = randInt(1, 5);
+            const qv = randInt(1, 5);
+            const ans = "(س + " + p + ")(س + " + qv + ")";
+            const pack = makeOptions(ans, () => ["(س - " + p + ")(س - " + qv + ")", "(س + " + (p*qv) + ")(س + 1)", "(س + " + (p+qv) + ")(س + 1)"][randInt(0, 2)]);
+            return {
+                branch: "الوحدة 2 • الجبر (التحليل)",
+                q: "حلّل المقدار الثلاثي: <span class='ltr-math'>س² + " + (p + qv) + "س + " + (p * qv) + "</span>",
+                options: pack.options, answer: pack.answer,
+                hint: "عددان ضربهما " + (p * qv) + " ومجموعهما " + (p + qv) + ".",
+                steps: ["الخطوة 1: إشارتان موجبتان.", "الخطوة 2: العددان " + p + " و " + qv + ".", "الخطوة 3: التحليل (" + ans + ")."]
+            };
+        }
+        if (key === "p2_u2_d3") {
+            const a = randInt(2, 9);
+            const ans = "(س - " + a + ")(س + " + a + ")";
+            const pack = makeOptions(ans, () => ["(س - " + a + ")²", "(س + " + a + ")²", "(س - " + (a*a) + ")(س + 1)"][randInt(0, 2)]);
+            return {
+                branch: "الوحدة 2 • الجبر (التحليل)",
+                q: "حلّل الفرق بين مربعين: <span class='ltr-math'>س² - " + (a * a) + "</span>",
+                options: pack.options, answer: pack.answer,
+                hint: "قوسان أحدهما طرح والآخر جمع للجذرين.",
+                steps: ["الخطوة 1: جذر س² هو س وجذر " + (a*a) + " هو " + a + ".", "الخطوة 2: نكوّن قوسين مترافقين.", "الخطوة 3: الناتج (" + ans + ")."]
+            };
+        }
+        if (key === "p2_u2_d4") {
+            const n = randInt(2, 6);
+            const ans = "(س + " + n + ")(أ + ب)";
+            const pack = makeOptions(ans, () => ["(س - " + n + ")(أ + ب)", "(س + " + n + ")(أ - ب)", "س(أ + ب) + " + n][randInt(0, 2)]);
+            return {
+                branch: "الوحدة 2 • الجبر (التحليل)",
+                q: "حلّل بالتقسيم: <span class='ltr-math'>س(أ + ب) + " + n + "(أ + ب)</span>",
+                options: pack.options, answer: pack.answer,
+                hint: "أخرج القوس (أ + ب) كعامل مشترك.",
+                steps: ["الخطوة 1: القوس (أ + ب) مشترك.", "الخطوة 2: يتبقى (س + " + n + ").", "الخطوة 3: الناتج (" + ans + ")."]
+            };
+        }
+        if (key === "p2_u3_d1") {
+            const ang = randInt(35, 85);
+            const pack = makeOptions(ang + "°", () => (180 - ang) + "°");
+            return {
+                branch: "الوحدة 3 • الهندسة",
+                q: "في مثلثين متطابقين، إذا كانت زاوية قياسها <span class='ltr-math'>" + ang + "°</span> فقياس الزاوية المناظرة لها يساوي ........",
+                options: pack.options, answer: pack.answer,
+                hint: "الزوايا المتناظرة في المضلعات المتطابقة متساوية.",
+                steps: ["الخطوة 1: التطابق يقتضي تساوي الزوايا المتناظرة.", "الخطوة 2: تساوي " + ang + "°.", "الخطوة 3: الناتج (" + ang + "°)."]
+            };
+        }
+        if (key === "p2_u3_d2") {
+            const triples = [[3, 4, 5], [6, 8, 10], [5, 12, 13]];
+            const t = triples[randInt(0, triples.length - 1)];
+            const pack = makeOptions(t[2] + " سم", () => (t[0] + t[1]) + " سم");
+            return {
+                branch: "الوحدة 3 • الهندسة",
+                q: "مثلث قائم الزاوية طولا ضلعي القائمة <span class='ltr-math'>" + t[0] + " سم</span> و <span class='ltr-math'>" + t[1] + " سم</span>، ما طول الوتر؟",
+                options: pack.options, answer: pack.answer,
+                hint: "الوتر² = ضلع² + ضلع².",
+                steps: ["الخطوة 1: " + t[0] + "² + " + t[1] + "² = " + (t[2]*t[2]) + ".", "الخطوة 2: الجذر التربيعي = " + t[2] + ".", "الخطوة 3: الوتر (" + t[2] + " سم)."]
+            };
+        }
+        if (key === "p2_u3_d3") {
+            const ang = randInt(40, 125);
+            const pack = makeOptions(ang + "°", () => (180 - ang) + "°");
+            return {
+                branch: "الوحدة 3 • الهندسة",
+                q: "مستقيمان متوازيان يقطعهما قاطع؛ إذا كانت زاوية تبادل قياسها <span class='ltr-math'>" + ang + "°</span> فقياس الأخرى ........",
+                options: pack.options, answer: pack.answer,
+                hint: "الزاويتان المتبادلتان في التوازي متساويتان.",
+                steps: ["الخطوة 1: التبادل مع التوازي يعطي زاويتين متساويتين.", "الخطوة 2: القياس = " + ang + "°.", "الخطوة 3: الناتج (" + ang + "°)."]
+            };
+        }
+        if (key === "p2_u3_d4") {
+            const med = randInt(6, 15) * 3;
+            const part = med / 3;
+            const pack = makeOptions(part + " سم", () => (part * 2) + " سم");
+            return {
+                branch: "الوحدة 3 • الهندسة",
+                q: "متوسط مثلث طوله <span class='ltr-math'>" + med + " سم</span>، ما طول الجزء الذي يلي القاعدة؟",
+                options: pack.options, answer: pack.answer,
+                hint: "الجزء الذي يلي القاعدة يساوي ⅓ طول المتوسط.",
+                steps: ["الخطوة 1: ⅓ × " + med + " = " + part + ".", "الخطوة 2: وحدة الطول سم.", "الخطوة 3: الناتج (" + part + " سم)."]
+            };
+        }
+        if (key === "p2_u3_d5") {
+            const bAng = randInt(35, 70);
+            const pack = makeOptions(bAng + "°", () => (180 - 2 * bAng) + "°");
+            return {
+                branch: "الوحدة 3 • الهندسة",
+                q: "في مثلث متساوي الساقين، إحدى زاويتي القاعدة <span class='ltr-math'>" + bAng + "°</span>، فما قياس زاوية القاعدة الأخرى؟",
+                options: pack.options, answer: pack.answer,
+                hint: "زاويتا القاعدة في المثلث المتساوي الساقين متساويتان.",
+                steps: ["الخطوة 1: المثلث متساوي الساقين.", "الخطوة 2: زاويتا القاعدة متساويتان.", "الخطوة 3: الناتج (" + bAng + "°)."]
+            };
+        }
+        if (key === "p2_u3_d6") {
+            const n = randInt(5, 9);
+            const ans = ((n - 2) * 180) + "°";
+            const pack = makeOptions(ans, () => ((n - 1) * 180) + "°");
+            return {
+                branch: "الوحدة 3 • الهندسة",
+                q: "مجموع قياسات الزوايا الداخلة لمضلع عدد أضلاعه <span class='ltr-math'>" + n + "</span> يساوي ........",
+                options: pack.options, answer: pack.answer,
+                hint: "(ن - 2) × 180°.",
+                steps: ["الخطوة 1: (" + n + " - 2) × 180°.", "الخطوة 2: " + (n - 2) + " × 180° = " + ans + ".", "الخطوة 3: الناتج (" + ans + ")."]
+            };
+        }
+        if (key === "p2_u4_d1") {
+            const f1 = randInt(4, 10);
+            const f2 = randInt(6, 14);
+            const ans = String(f1 + f2);
+            const pack = makeOptions(ans, () => String(Math.max(2, Math.abs(f2 - f1) + randInt(1, 5))));
+            return {
+                branch: "الوحدة 4 • الإحصاء",
+                q: "تكرار متجمع صاعد سابق لمجموعة <span class='ltr-math'>" + f1 + "</span> وتكرار المجموعة <span class='ltr-math'>" + f2 + "</span>، ما التكرار المتجمع الصاعد التالي؟",
+                options: pack.options, answer: pack.answer,
+                hint: "نجمع التكرار المتجمع السابق مع تكرار المجموعة الحالية.",
+                steps: ["الخطوة 1: " + f1 + " + " + f2 + " = " + ans + ".", "الخطوة 2: يمثل التكرار المتجمع الصاعد للحد الأعلى.", "الخطوة 3: الناتج (" + ans + ")."]
+            };
+        }
+        const lo = randInt(10, 40);
+        const hi = lo + randInt(10, 20);
+        const mid = String((lo + hi) / 2);
+        const pack = makeOptions(mid, () => String(hi - lo));
+        return {
+            branch: "الوحدة 4 • الإحصاء",
+            q: "مركز المجموعة التي حدها الأدنى <span class='ltr-math'>" + lo + "</span> وحدها الأعلى <span class='ltr-math'>" + hi + "</span> يساوي ........",
+            options: pack.options, answer: pack.answer,
+            hint: "مركز المجموعة = (الحد الأدنى + الحد الأعلى) ÷ 2.",
+            steps: ["الخطوة 1: (" + lo + " + " + hi + ") = " + (lo + hi) + ".", "الخطوة 2: نقسم على 2 فنحصل على " + mid + ".", "الخطوة 3: الناتج (" + mid + ")."]
+        };
+    }
+
+    const questionGenerators = {
+        // 1 ابتدائي
+        "g1_u1_d1": () => genAddSub("1 ابتدائي • الأعداد حتى 9", 1, 5, false),
+        "g1_u1_d2": () => genAddSub("1 ابتدائي • مقارنة الأعداد", 2, 9, true),
+        "g1_u2_d1": () => genAddSub("1 ابتدائي • الجمع والطرح", 2, 9, false),
+        "g1_u2_d2": () => genAddSub("1 ابتدائي • الجمع والطرح", 1, 8, true),
+        "g1_u3_d1": () => genShapeFact("1 ابتدائي • الأشكال الهندسية"),
+
+        // 2 ابتدائي
+        "g2_u1_d1": () => genPlaceValue("2 ابتدائي • القيمة المكانية"),
+        "g2_u1_d2": () => genAddSub("2 ابتدائي • الأعداد حتى 999", 10, 80, false),
+        "g2_u2_d1": () => genAddSub("2 ابتدائي • الجمع بإعادة التسمية", 15, 75, false),
+        "g2_u2_d2": () => genAddSub("2 ابتدائي • الطرح بإعادة التسمية", 20, 70, true),
+        "g2_u3_d1": () => genShapeFact("2 ابتدائي • المجسمات والأشكال"),
+
+        // 3 ابتدائي
+        "g3_u1_d1": () => genMulDiv("3 ابتدائي • الضرب والقسمة", 2, 9, 2, 9, false),
+        "g3_u1_d2": () => genMulDiv("3 ابتدائي • الضرب والقسمة", 2, 9, 2, 9, true),
+        "g3_u2_d1": () => genFractionOrDecimal("3 ابتدائي • الكسور"),
+        "g3_u3_d1": () => {
+            const l = randInt(4, 12);
+            const w = randInt(3, 9);
+            const p = 2 * (l + w);
+            const pack = makeOptions(String(p), () => String(l * w));
+            return {
+                branch: "3 ابتدائي • المحيط والمساحة",
+                q: "مستطيل طوله <span class='ltr-math'>" + l + " سم</span> وعرضه <span class='ltr-math'>" + w + " سم</span>، ما محيطه؟",
+                options: pack.options, answer: pack.answer,
+                hint: "محيط المستطيل = (الطول + العرض) × 2.",
+                steps: ["الخطوة 1: الطول + العرض = " + (l + w) + ".", "الخطوة 2: نضرب في 2 فنحصل على " + p + ".", "الخطوة 3: المحيط (" + p + " سم)."]
+            };
+        },
+
+        // 4 ابتدائي
+        "g4_u1_d1": () => genPlaceValue("4 ابتدائي • القيمة المكانية"),
+        "g4_u2_d1": () => genMulDiv("4 ابتدائي • الضرب والقسمة", 10, 25, 2, 9, false),
+        "g4_u2_d2": () => genMulDiv("4 ابتدائي • الضرب والقسمة", 10, 25, 2, 9, true),
+        "g4_u3_d1": () => genFractionOrDecimal("4 ابتدائي • الكسور والعمليات عليها"),
+        "g4_u4_d1": () => genGeomAngle("4 ابتدائي • الهندسة والقياس", "comp"),
+
+        // 5 ابتدائي
+        "g5_u1_d1": () => genFractionOrDecimal("5 ابتدائي • الكسور العشرية والعمليات"),
+        "g5_u2_d1": () => genMulDiv("5 ابتدائي • ضرب وقسمة الكسور العشرية", 3, 12, 2, 8, false),
+        "g5_u3_d1": () => {
+            const l = randInt(3, 8);
+            const w = randInt(2, 6);
+            const h = randInt(2, 5);
+            const v = l * w * h;
+            const pack = makeOptions(String(v), () => String(l + w + h));
+            return {
+                branch: "5 ابتدائي • الحجوم والقياس",
+                q: "متوازي مستطيلات أبعاده <span class='ltr-math'>" + l + " سم</span>، <span class='ltr-math'>" + w + " سم</span>، <span class='ltr-math'>" + h + " سم</span>، ما حجمه؟",
+                options: pack.options, answer: pack.answer,
+                hint: "حجم متوازي المستطيلات = الطول × العرض × الارتفاع.",
+                steps: ["الخطوة 1: نضرب الأبعاد الثلاثة: " + l + " × " + w + " × " + h + ".", "الخطوة 2: الناتج = " + v + ".", "الخطوة 3: الحجم (" + v + " سم³)."]
+            };
+        },
+
+        // 6 ابتدائي
+        "g6_u1_d1": () => {
+            const a = randInt(2, 9);
+            const b = randInt(2, 9);
+            const ans = a + ":" + b;
+            const pack = makeOptions(ans, () => b + ":" + a);
+            return {
+                branch: "6 ابتدائي • النسبة والتناسب",
+                q: "أوجد النسبة بين العددين <span class='ltr-math'>" + a + "</span> و <span class='ltr-math'>" + b + "</span> بالترتيب:",
+                options: pack.options, answer: pack.answer,
+                hint: "النسبة بين أ إلى ب تُكتب أ : ب بنفس الترتيب.",
+                steps: ["الخطوة 1: الحد الأول هو " + a + " والثاني هو " + b + ".", "الخطوة 2: نكتب النسبة بالترتيب.", "الخطوة 3: النتيجة (" + ans + ")."]
+            };
+        },
+        "g6_u2_d1": () => genLinearEq("6 ابتدائي • المعادلات والمتباينات"),
+        "g6_u3_d1": () => genGeomAngle("6 ابتدائي • الهندسة والقياس", "supp"),
+
+        // 1 إعدادي
+        "p1_u1_d1": () => {
+            const a = randInt(-12, -2);
+            const b = randInt(-10, -1);
+            const sum = a + b;
+            const pack = makeOptions(String(sum), () => String(Math.abs(sum)));
+            return {
+                branch: "1 إعدادي • الأعداد النسبية والعمليات",
+                q: "احسب ناتج الجمع في ن: <span class='ltr-math'>(" + a + ") + (" + b + ")</span>",
+                options: pack.options, answer: pack.answer,
+                hint: "عند جمع عددين سالبين نضع الإشارة السالبة ونجمع القيمتين.",
+                steps: ["الخطوة 1: العددان لهما نفس الإشارة السالبة.", "الخطوة 2: نجمع القيمتين ونضع إشارة (-): الناتج " + sum + ".", "الخطوة 3: الإجابة (" + sum + ")."]
+            };
+        },
+        "p1_u2_d1": () => {
+            const c1 = randInt(2, 7);
+            const c2 = randInt(1, 6);
+            const sum = c1 + c2;
+            const pack = makeOptions(sum + "س", () => (sum + 1) + "س");
+            return {
+                branch: "1 إعدادي • الحدود والمقادير الجبرية",
+                q: "اجمع الحدود الجبرية المتشابهة: <span class='ltr-math'>" + c1 + "س + " + c2 + "س</span>",
+                options: pack.options, answer: pack.answer,
+                hint: "نجمع معاملات الحدود المتشابهة ونبقي الرمز الجبري كما هو.",
+                steps: ["الخطوة 1: الحدود متشابهة في الرمز (س).", "الخطوة 2: نجمع المعاملين: " + c1 + " + " + c2 + " = " + sum + ".", "الخطوة 3: الناتج (" + sum + "س)."]
+            };
+        },
+        "p1_u3_d1": () => genGeomAngle("1 إعدادي • مفاهيم هندسية والتوازي", "supp"),
+
+        // 2 إعدادي (الفهرس الكامل 4 وحدات)
+        "p2_u1_d1": () => genPrep2Question("p2_u1_d1"),
+        "p2_u1_d2": () => genPrep2Question("p2_u1_d2"),
+        "p2_u1_d3": () => genPrep2Question("p2_u1_d3"),
+        "p2_u1_d4": () => genPrep2Question("p2_u1_d4"),
+        "p2_u1_d5": () => genPrep2Question("p2_u1_d5"),
+        "p2_u2_d1": () => genPrep2Question("p2_u2_d1"),
+        "p2_u2_d2": () => genPrep2Question("p2_u2_d2"),
+        "p2_u2_d3": () => genPrep2Question("p2_u2_d3"),
+        "p2_u2_d4": () => genPrep2Question("p2_u2_d4"),
+        "p2_u3_d1": () => genPrep2Question("p2_u3_d1"),
+        "p2_u3_d2": () => genPrep2Question("p2_u3_d2"),
+        "p2_u3_d3": () => genPrep2Question("p2_u3_d3"),
+        "p2_u3_d4": () => genPrep2Question("p2_u3_d4"),
+        "p2_u3_d5": () => genPrep2Question("p2_u3_d5"),
+        "p2_u3_d6": () => genPrep2Question("p2_u3_d6"),
+        "p2_u4_d1": () => genPrep2Question("p2_u4_d1"),
+        "p2_u4_d2": () => genPrep2Question("p2_u4_d2"),
+
+        // 3 إعدادي
+        "p3_u1_d1": () => {
+            const x = randInt(2, 8);
+            const y = randInt(1, 7);
+            const ans = "(" + x + ", " + y + ")";
+            const pack = makeOptions(ans, () => "(" + y + ", " + x + ")");
+            return {
+                branch: "3 إعدادي • العلاقات والدوال",
+                q: "إذا كان الزوج المرتب <span class='ltr-math'>(س، ص) = (" + x + "، " + y + ")</span>، فما الزوج المرتب الصحيح؟",
+                options: pack.options, answer: pack.answer,
+                hint: "المسقط الأول يمثل س والمسقط الثاني يمثل ص.",
+                steps: ["الخطوة 1: س = " + x + "، ص = " + y + ".", "الخطوة 2: نكتب الزوج المرتب (س، ص).", "الخطوة 3: الناتج (" + ans + ")."]
+            };
+        },
+        "p3_u2_d1": () => {
+            const a = randInt(2, 6);
+            const ans = a + "√2";
+            const pack = makeOptions(ans, () => (a * 2) + "√2");
+            return {
+                branch: "3 إعدادي • النسبة والتناسب والأسس",
+                q: "بسّط الجذر التربيعي: <span class='ltr-math'>√" + (a * a * 2) + "</span>",
+                options: pack.options, answer: pack.answer,
+                hint: "√(" + (a * a) + " × 2) = " + a + "√2.",
+                steps: ["الخطوة 1: نحلل العدد تحت الجذر إلى " + (a*a) + " × 2.", "الخطوة 2: نخرج جذر " + (a*a) + " وهو " + a + ".", "الخطوة 3: الناتج (" + ans + ")."]
+            };
+        },
+        "p3_u3_d1": () => {
+            const ang = [30, 45, 60][randInt(0, 2)];
+            const sinMap = { 30: "1/2", 45: "√2/2", 60: "√3/2" };
+            const ans = sinMap[ang];
+            const pack = makeOptions(ans, () => ["1/2", "√2/2", "√3/2", "1"][randInt(0, 3)]);
+            return {
+                branch: "3 إعدادي • حساب المثلثات والهندسة",
+                q: "أوجد النسبة المثلثية الأساسية: <span class='ltr-math'>جا " + ang + "°</span>",
+                options: pack.options, answer: pack.answer,
+                hint: "تذكّر القيم المثلثية للزوايا الخاصة 30° و 45° و 60°.",
+                steps: ["الخطوة 1: الزاوية الخاصة هي " + ang + "°.", "الخطوة 2: جيب الزاوية (جا) لـ " + ang + "° هو " + ans + ".", "الخطوة 3: الناتج (" + ans + ")."]
+            };
+        }
+    };
+
+    const gradesData = [
+        {
+            id: "g1", stage: "primary", name: "الأول الابتدائي", termTag: "الترم الأول 2026 / 2027",
+            units: [
+                { id: "g1_u1", title: "الوحدة الأولى: الأعداد والعد حتى 9", lessons: [
+                    { id: "g1_u1_d1", name: "1-1 العد والجمع البسيط" },
+                    { id: "g1_u1_d2", name: "1-2 المقارنة والطرح البسيط" }
+                ]},
+                { id: "g1_u2", title: "الوحدة الثانية: الجمع والطرح", lessons: [
+                    { id: "g1_u2_d1", name: "2-1 مسائل الجمع" },
+                    { id: "g1_u2_d2", name: "2-2 مسائل الطرح" }
+                ]},
+                { id: "g1_u3", title: "الوحدة الثالثة: الهندسة والقياس", lessons: [
+                    { id: "g1_u3_d1", name: "3-1 الأشكال الهندسية وعدد الأضلاع" }
+                ]}
+            ]
+        },
+        {
+            id: "g2", stage: "primary", name: "الثاني الابتدائي", termTag: "الترم الأول 2026 / 2027",
+            units: [
+                { id: "g2_u1", title: "الوحدة الأولى: القيمة المكانية والأعداد", lessons: [
+                    { id: "g2_u1_d1", name: "1-1 القيمة المكانية للرقم" },
+                    { id: "g2_u1_d2", name: "1-2 جمع الأعداد" }
+                ]},
+                { id: "g2_u2", title: "الوحدة الثانية: الجمع والطرح بإعادة التسمية", lessons: [
+                    { id: "g2_u2_d1", name: "2-1 الجمع بإعادة التسمية" },
+                    { id: "g2_u2_d2", name: "2-2 الطرح بإعادة التسمية" }
+                ]},
+                { id: "g2_u3", title: "الوحدة الثالثة: الأشكال الهندسية", lessons: [
+                    { id: "g2_u3_d1", name: "3-1 خصائص الأشكال" }
+                ]}
+            ]
+        },
+        {
+            id: "g3", stage: "primary", name: "الثالث الابتدائي", termTag: "الترم الأول 2026 / 2027",
+            units: [
+                { id: "g3_u1", title: "الوحدة الأولى: الضرب والقسمة", lessons: [
+                    { id: "g3_u1_d1", name: "1-1 حقائق الضرب" },
+                    { id: "g3_u1_d2", name: "1-2 حقائق القسمة" }
+                ]},
+                { id: "g3_u2", title: "الوحدة الثانية: الكسور", lessons: [
+                    { id: "g3_u2_d1", name: "2-1 جمع الكسور متحدة المقام" }
+                ]},
+                { id: "g3_u3", title: "الوحدة الثالثة: المحيط والمساحة", lessons: [
+                    { id: "g3_u3_d1", name: "3-1 محيط المستطيل" }
+                ]}
+            ]
+        },
+        {
+            id: "g4", stage: "primary", name: "الرابع الابتدائي", termTag: "الترم الأول 2026 / 2027",
+            units: [
+                { id: "g4_u1", title: "الوحدة الأولى: القيمة المكانية", lessons: [
+                    { id: "g4_u1_d1", name: "1-1 القيمة المكانية وتكوين الأعداد" }
+                ]},
+                { id: "g4_u2", title: "الوحدة الثانية: الضرب والقسمة", lessons: [
+                    { id: "g4_u2_d1", name: "2-1 استراتيجيات الضرب" },
+                    { id: "g4_u2_d2", name: "2-2 استراتيجيات القسمة" }
+                ]},
+                { id: "g4_u3", title: "الوحدة الثالثة: الكسور والعمليات عليها", lessons: [
+                    { id: "g4_u3_d1", name: "3-1 جمع الكسور" }
+                ]},
+                { id: "g4_u4", title: "الوحدة الرابعة: الهندسة والقياس", lessons: [
+                    { id: "g4_u4_d1", name: "4-1 الزوايا المتتامة" }
+                ]}
+            ]
+        },
+        {
+            id: "g5", stage: "primary", name: "الخامس الابتدائي", termTag: "الترم الأول 2026 / 2027",
+            units: [
+                { id: "g5_u1", title: "الوحدة الأولى: الكسور العشرية والعمليات", lessons: [
+                    { id: "g5_u1_d1", name: "1-1 جمع الكسور" }
+                ]},
+                { id: "g5_u2", title: "الوحدة الثانية: ضرب وقسمة الكسور العشرية", lessons: [
+                    { id: "g5_u2_d1", name: "2-1 ضرب الأعداد" }
+                ]},
+                { id: "g5_u3", title: "الوحدة الثالثة: الحجوم والقياس", lessons: [
+                    { id: "g5_u3_d1", name: "3-1 حجم متوازي المستطيلات" }
+                ]}
+            ]
+        },
+        {
+            id: "g6", stage: "primary", name: "السادس الابتدائي", termTag: "الترم الأول 2026 / 2027",
+            units: [
+                { id: "g6_u1", title: "الوحدة الأولى: النسبة والتناسب", lessons: [
+                    { id: "g6_u1_d1", name: "1-1 معنى النسبة وكتابتها" }
+                ]},
+                { id: "g6_u2", title: "الوحدة الثانية: المعادلات الجبرية", lessons: [
+                    { id: "g6_u2_d1", name: "2-1 حل المعادلات من الدرجة الأولى" }
+                ]},
+                { id: "g6_u3", title: "الوحدة الثالثة: الهندسة والقياس", lessons: [
+                    { id: "g6_u3_d1", name: "3-1 الزوايا المتكاملة" }
+                ]}
+            ]
+        },
+        {
+            id: "p1", stage: "prep", name: "الأول الإعدادي", termTag: "الترم الأول 2026 / 2027",
+            units: [
+                { id: "p1_u1", title: "الوحدة الأولى: الأعداد النسبية والعمليات", lessons: [
+                    { id: "p1_u1_d1", name: "1-1 جمع وطرح الأعداد السالبة" }
+                ]},
+                { id: "p1_u2", title: "الوحدة الثانية: الحدود والمقادير الجبرية", lessons: [
+                    { id: "p1_u2_d1", name: "2-1 جمع الحدود الجبرية المتشابهة" }
+                ]},
+                { id: "p1_u3", title: "الوحدة الثالثة: مفاهيم هندسية والتوازي", lessons: [
+                    { id: "p1_u3_d1", name: "3-1 العلاقات بين الزوايا" }
+                ]}
+            ]
+        },
+        {
+            id: "p2", stage: "prep", name: "الثاني الإعدادي", termTag: "الترم الأول 2026 / 2027",
+            units: [
+                { id: "p2_u1", title: "الوحدة الأولى: الأعداد والعمليات عليها", lessons: [
+                    { id: "p2_u1_d1", name: "1-1 الأعداد الحقيقية" },
+                    { id: "p2_u1_d2", name: "1-2 الفترات والعمليات عليها" },
+                    { id: "p2_u1_d3", name: "1-3 العمليات على الأعداد الحقيقية" },
+                    { id: "p2_u1_d4", name: "1-4 قوانين الجذور التربيعية والتكعيبية" },
+                    { id: "p2_u1_d5", name: "1-5 قوانين الأسس في الأعداد الحقيقية" }
+                ]},
+                { id: "p2_u2", title: "الوحدة الثانية: الجبر (التحليل)", lessons: [
+                    { id: "p2_u2_d1", name: "2-1 التحليل بإخراج العامل المشترك الأعلى" },
+                    { id: "p2_u2_d2", name: "2-2 تحليل ثلاثية الحدود" },
+                    { id: "p2_u2_d3", name: "2-3 تحليل الحالات الخاصة" },
+                    { id: "p2_u2_d4", name: "2-4 التحليل بالتقسيم" }
+                ]},
+                { id: "p2_u3", title: "الوحدة الثالثة: الهندسة", lessons: [
+                    { id: "p2_u3_d1", name: "3-1 التطابق" },
+                    { id: "p2_u3_d2", name: "3-2 نظرية فيثاغورس وعكسها" },
+                    { id: "p2_u3_d3", name: "3-3 تطبيقات التوازي" },
+                    { id: "p2_u3_d4", name: "3-4 متوسطات المثلث" },
+                    { id: "p2_u3_d5", name: "3-5 المثلث المتساوي الساقين" },
+                    { id: "p2_u3_d6", name: "3-6 الزوايا الداخلة والخارجة للمضلعات" }
+                ]},
+                { id: "p2_u4", title: "الوحدة الرابعة: الإحصاء", lessons: [
+                    { id: "p2_u4_d1", name: "4-1 الجدول التكراري المتجمع الصاعد وتمثيله بيانياً" },
+                    { id: "p2_u4_d2", name: "4-2 مقاييس النزعة المركزية للجدول التكراري في المجموعات" }
+                ]}
+            ]
+        },
+        {
+            id: "p3", stage: "prep", name: "الثالث الإعدادي", termTag: "الترم الأول 2026 / 2027",
+            units: [
+                { id: "p3_u1", title: "الوحدة الأولى: العلاقات والدوال", lessons: [
+                    { id: "p3_u1_d1", name: "1-1 حاصل الضرب الديكارتي والأزواج المرتبة" }
+                ]},
+                { id: "p3_u2", title: "الوحدة الثانية: النسبة والتناسب والأسس والجذور", lessons: [
+                    { id: "p3_u2_d1", name: "2-1 تبسيط الجذور التربيعية" }
+                ]},
+                { id: "p3_u3", title: "الوحدة الثالثة: حساب المثلثات والهندسة", lessons: [
+                    { id: "p3_u3_d1", name: "3-1 النسب المثلثية الأساسية للزاوية الحادة" }
+                ]}
+            ]
+        }
+    ];
+
+    let currentGradeId = "p2";
+    const expandedUnits = new Set(["p2_u1"]);
+
+    let questions = [];
+    let qIndex = 0;
+    let activePool = [];
+    let activeLabel = "";
+    let replayFn = null;
+    let locked = false;
+    let hadMistake = false;
+    let scorePoints = 0;
+    let comboStreak = 0;
+    let secondChanceArmed = false;
+    let speedMode = false;
+    let timerSeconds = 30;
+    let timerHandle = null;
+
+    let audioCtx = null;
+    function getCtx() {
+        try {
+            if (!audioCtx) {
+                const C = window.AudioContext || window.webkitAudioContext;
+                if (C) audioCtx = new C();
+            }
+            if (audioCtx && audioCtx.state === "suspended") {
+                audioCtx.resume().catch(() => {});
+            }
+        } catch (e) {}
+        return audioCtx;
+    }
+
+    function beep(freq, wave, dur, delay = 0) {
+        setTimeout(() => {
+            try {
+                const ctx = getCtx();
+                if (!ctx) return;
+                const osc = ctx.createOscillator();
+                const g = ctx.createGain();
+                osc.type = wave;
+                osc.frequency.setValueAtTime(freq, ctx.currentTime);
+                g.gain.setValueAtTime(0.13, ctx.currentTime);
+                g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+                osc.connect(g);
+                g.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + dur);
+            } catch (e) {}
+        }, delay);
+    }
+
+    function playWinJingle() {
+        beep(523.25, "triangle", 0.16, 0);
+        beep(659.25, "triangle", 0.16, 130);
+        beep(783.99, "triangle", 0.2, 260);
+        beep(1046.50, "sine", 0.42, 410);
+    }
+
+    function playErrJingle() {
+        beep(220, "sawtooth", 0.25, 0);
+        beep(164.81, "sawtooth", 0.4, 220);
+    }
+
+    function burstConfetti() {
+        const layer = document.getElementById("confetti-layer");
+        if (!layer) return;
+        const palette = ["#f5b942", "#22d3ee", "#4ade80", "#a78bfa", "#fb7185"];
+        for (let i = 0; i < 55; i++) {
+            const el = document.createElement("div");
+            el.className = "confetti-piece";
+            el.style.left = (Math.random() * 100) + "vw";
+            el.style.width = (8 + Math.random() * 8) + "px";
+            el.style.height = (12 + Math.random() * 10) + "px";
+            el.style.backgroundColor = palette[Math.floor(Math.random() * palette.length)];
+            el.style.animationDuration = (1.5 + Math.random() * 1.5) + "s";
+            el.style.animationDelay = (Math.random() * 0.3) + "s";
+            layer.appendChild(el);
+            setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 3400);
+        }
+    }
+
+    function getGradeById(gradeId) {
+        return gradesData.find(g => g.id === gradeId) || gradesData[7];
+    }
+
+    function getGradeLessonKeys(grade) {
+        const keys = [];
+        grade.units.forEach(u => u.lessons.forEach(l => keys.push(l.id)));
+        return keys;
+    }
+
+    function selectGrade(gradeId) {
+        currentGradeId = gradeId;
+        const g = getGradeById(gradeId);
+        if (g.units.length > 0 && !expandedUnits.has(g.units[0].id)) {
+            expandedUnits.add(g.units[0].id);
+        }
+        renderGradeTabs();
+        renderUnitsHub();
+    }
+
+    function renderGradeTabs() {
+        const pRow = document.getElementById("primary-tabs");
+        const prRow = document.getElementById("prep-tabs");
+        if (!pRow || !prRow) return;
+        pRow.innerHTML = "";
+        prRow.innerHTML = "";
+
+        gradesData.forEach(g => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "grade-tab-btn" + (g.id === currentGradeId ? " active" : "");
+            btn.textContent = g.name;
+            btn.addEventListener("click", () => selectGrade(g.id));
+            if (g.stage === "primary") pRow.appendChild(btn);
+            else prRow.appendChild(btn);
+        });
+
+        const activeGrade = getGradeById(currentGradeId);
+        const titleEl = document.getElementById("mega-grade-title");
+        const subEl = document.getElementById("mega-grade-sub");
+        if (titleEl) titleEl.textContent = "🏆 الامتحان الشامل للصف " + activeGrade.name + " (" + activeGrade.termTag + ")";
+        if (subEl) subEl.textContent = "15 سؤالاً متنوعاً من وحدات الترم الأول • توليد متجدد ♾️";
+    }
+
+    function toggleUnit(unitId) {
+        if (expandedUnits.has(unitId)) expandedUnits.delete(unitId);
+        else expandedUnits.add(unitId);
+        const box = document.getElementById("unit-box-" + unitId);
+        if (box) box.classList.toggle("open", expandedUnits.has(unitId));
+    }
+
+    function renderUnitsHub() {
+        const root = document.getElementById("units-root");
+        if (!root) return;
+        root.innerHTML = "";
+
+        const grade = getGradeById(currentGradeId);
+        const secTitle = document.createElement("div");
+        secTitle.className = "section-heading";
+        secTitle.innerHTML = "<span>فهرس منهج رياضيات الصف " + grade.name + " — " + grade.termTag + "</span><span>" + grade.units.length + " وحدات</span>";
+        root.appendChild(secTitle);
+
+        const listWrap = document.createElement("div");
+        listWrap.className = "units-list";
+
+        grade.units.forEach(u => {
+            const box = document.createElement("div");
+            box.className = "unit-box" + (expandedUnits.has(u.id) ? " open" : "");
+            box.id = "unit-box-" + u.id;
+
+            const head = document.createElement("div");
+            head.className = "unit-head";
+            head.addEventListener("click", ev => {
+                if (ev.target.closest(".unit-exam-quick")) return;
+                toggleUnit(u.id);
+            });
+
+            const toggleBtn = document.createElement("button");
+            toggleBtn.type = "button";
+            toggleBtn.className = "unit-toggle";
+            toggleBtn.innerHTML = "<span class='chev'>◀</span><span class='unit-title-txt'>" + u.title + "</span>";
+
+            const metaAct = document.createElement("div");
+            metaAct.className = "unit-meta-actions";
+
+            const countBadge = document.createElement("span");
+            countBadge.className = "pill-count";
+            countBadge.textContent = u.lessons.length + " دروس";
+
+            const quickExam = document.createElement("button");
+            quickExam.type = "button";
+            quickExam.className = "unit-exam-quick";
+            quickExam.textContent = "امتحان الوحدة ♾️";
+            quickExam.addEventListener("click", ev => {
+                ev.stopPropagation();
+                startUnitExam(grade.id, u.id);
+            });
+
+            metaAct.appendChild(countBadge);
+            metaAct.appendChild(quickExam);
+            head.appendChild(toggleBtn);
+            head.appendChild(metaAct);
+
+            const body = document.createElement("div");
+            body.className = "unit-body";
+
+            const lessonsGrid = document.createElement("div");
+            lessonsGrid.className = "lessons-grid";
+
+            u.lessons.forEach(ls => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "lesson-card-btn";
+                btn.innerHTML = "<span>" + ls.name + "</span><span class='badge-mini'>تدريب ♾️</span>";
+                btn.addEventListener("click", () => startLessonDrill(grade.id, u.id, ls.id));
+                lessonsGrid.appendChild(btn);
+            });
+
+            const endUnitBtn = document.createElement("button");
+            endUnitBtn.type = "button";
+            endUnitBtn.className = "lesson-card-btn end-unit-exam";
+            endUnitBtn.innerHTML = "<span>📝 امتحان شامل على " + u.title + "</span><span class='badge-mini'>15 سؤالاً ♾️</span>";
+            endUnitBtn.addEventListener("click", () => startUnitExam(grade.id, u.id));
+            lessonsGrid.appendChild(endUnitBtn);
+
+            body.appendChild(lessonsGrid);
+            box.appendChild(head);
+            box.appendChild(body);
+            listWrap.appendChild(box);
+        });
+
+        root.appendChild(listWrap);
+    }
+
+    function stopTimer() {
+        if (timerHandle) {
+            clearInterval(timerHandle);
+            timerHandle = null;
+        }
+    }
+
+    function openHub() {
+        stopTimer();
+        document.getElementById("end-overlay").style.display = "none";
+        document.getElementById("game-screen").style.display = "none";
+        document.getElementById("hub-screen").style.display = "block";
+    }
+
+    function buildQuestionBatch(pool, n) {
+        const out = [];
+        for (let i = 0; i < n; i++) {
+            const key = pool[i % pool.length];
+            const fn = questionGenerators[key] || (() => genPrep2Question("p2_u1_d1"));
+            out.push(fn());
+        }
+        return out;
+    }
+
+    function launchGame(label, pool, isSpeed, onReplay) {
+        stopTimer();
+        activeLabel = label;
+        activePool = pool.slice();
+        speedMode = Boolean(isSpeed);
+        replayFn = onReplay;
+
+        qIndex = 0;
+        scorePoints = 0;
+        comboStreak = 0;
+        hadMistake = false;
+        secondChanceArmed = false;
+        locked = false;
+        questions = buildQuestionBatch(activePool, 15);
+
+        document.getElementById("hub-screen").style.display = "none";
+        document.getElementById("end-overlay").style.display = "none";
+        document.getElementById("game-screen").style.display = "flex";
+        document.getElementById("hud-path").textContent = activeLabel;
+
+        ["life-5050", "life-hint", "life-second", "life-regen"].forEach(id => {
+            document.getElementById(id).disabled = false;
+        });
+
+        updateHudBadges();
+        renderQuestion();
+    }
+
+    function startLessonDrill(gradeId, unitId, lessonId) {
+        const grade = getGradeById(gradeId);
+        const unit = grade.units.find(u => u.id === unitId);
+        const lesson = unit ? unit.lessons.find(l => l.id === lessonId) : null;
+        if (!unit || !lesson) return;
+        launchGame("الصف " + grade.name + " • " + unit.title + " • " + lesson.name, [lessonId], false, () => startLessonDrill(gradeId, unitId, lessonId));
+    }
+
+    function startUnitExam(gradeId, unitId) {
+        const grade = getGradeById(gradeId);
+        const unit = grade.units.find(u => u.id === unitId);
+        if (!unit) return;
+        launchGame("📝 امتحان الصف " + grade.name + " • " + unit.title, unit.lessons.map(l => l.id), false, () => startUnitExam(gradeId, unitId));
+    }
+
+    function startGradeExam(gradeId) {
+        const grade = getGradeById(gradeId);
+        const pool = getGradeLessonKeys(grade);
+        launchGame("🏆 الامتحان الشامل للصف " + grade.name + " (" + grade.termTag + ")", pool, false, () => startGradeExam(gradeId));
+    }
+
+    function startSpeedChallengeForCurrentGrade() {
+        const grade = getGradeById(currentGradeId);
+        const pool = getGradeLessonKeys(grade);
+        launchGame("⚡ تحدّي السرعة للصف " + grade.name + " (30 ثانية لكل سؤال)", pool, true, startSpeedChallengeForCurrentGrade);
+    }
+
+    function replayCurrent() {
+        if (typeof replayFn === "function") replayFn();
+        else startGradeExam(currentGradeId);
+    }
+
+    function updateHudBadges() {
+        const ptsEl = document.getElementById("hud-points");
+        const cmbEl = document.getElementById("hud-combo");
+        const tmrEl = document.getElementById("hud-timer");
+
+        if (ptsEl) ptsEl.textContent = "النقاط: " + scorePoints;
+        if (cmbEl) {
+            cmbEl.textContent = "السلسلة: " + comboStreak + " 🔥";
+            cmbEl.className = "stat-pill" + (comboStreak >= 2 ? " combo-on" : "");
+        }
+        if (tmrEl) {
+            tmrEl.textContent = speedMode ? ("الوقت: " + timerSeconds + " ث") : "الوقت: مفتوح";
+            tmrEl.className = "stat-pill" + (speedMode && timerSeconds <= 8 ? " timer-warn" : "");
+        }
+    }
+
+    function startQuestionTimer() {
+        stopTimer();
+        timerSeconds = 30;
+        updateHudBadges();
+        if (!speedMode) return;
+
+        timerHandle = setInterval(() => {
+            if (locked) return;
+            timerSeconds--;
+            updateHudBadges();
+            if (timerSeconds <= 0) {
+                stopTimer();
+                locked = true;
+                comboStreak = 0;
+                hadMistake = true;
+                updateHudBadges();
+                const currentQ = questions[qIndex];
+                const rightBtn = document.getElementById("choice-" + currentQ.answer);
+                if (rightBtn) rightBtn.classList.add("right-ans");
+                playErrJingle();
+                revealSteps(currentQ);
+            }
+        }, 1000);
+    }
+
+    function renderLadder() {
+        const ribbon = document.getElementById("ladder-ribbon");
+        if (!ribbon) return;
+        ribbon.innerHTML = "";
+        prizes.forEach((p, idx) => {
+            const chip = document.createElement("div");
+            chip.className = "ladder-chip" + ((idx === 4 || idx === 9 || idx === 14) ? " safe" : "");
+            if (idx === qIndex) {
+                chip.classList.add("current");
+                chip.id = "current-ladder-chip";
+            } else if (idx < qIndex) {
+                chip.classList.add("cleared");
+            }
+            chip.textContent = (idx + 1) + ". " + p;
+            ribbon.appendChild(chip);
+        });
+        setTimeout(() => {
+            const cur = document.getElementById("current-ladder-chip");
+            if (cur && cur.scrollIntoView) {
+                cur.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+            }
+        }, 40);
+    }
+
+    function renderQuestion() {
+        locked = false;
+        secondChanceArmed = false;
+        document.getElementById("hint-panel").style.display = "none";
+        document.getElementById("celeb-panel").style.display = "none";
+        document.getElementById("steps-card").style.display = "none";
+
+        const qObj = questions[qIndex];
+        document.getElementById("q-step-tag").textContent = "السؤال " + (qIndex + 1) + " من " + questions.length + " (" + prizes[qIndex] + ")";
+        document.getElementById("q-branch-tag").textContent = qObj.branch;
+        document.getElementById("q-text").innerHTML = qObj.q;
+
+        const grid = document.getElementById("choices-grid");
+        grid.innerHTML = "";
+        const letters = ["أ", "ب", "ج", "د"];
+
+        qObj.options.forEach((opt, idx) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "choice-btn";
+            btn.id = "choice-" + idx;
+            btn.innerHTML = "<span class='choice-letter'>" + letters[idx] + ":</span> <span class='ltr-math'>" + opt + "</span>";
+            btn.addEventListener("click", () => chooseOption(idx, btn));
+            grid.appendChild(btn);
+        });
+
+        renderLadder();
+        startQuestionTimer();
+    }
+
+    function chooseOption(idx, btn) {
+        if (locked) return;
+        locked = true;
+        stopTimer();
+
+        const qObj = questions[qIndex];
+        btn.classList.add("picked");
+        beep(440, "triangle", 0.15, 0);
+
+        setTimeout(() => {
+            btn.classList.remove("picked");
+            if (idx === qObj.answer) {
+                btn.classList.add("right-ans");
+                comboStreak++;
+                const bonus = comboStreak >= 2 ? (comboStreak * 25) : 0;
+                scorePoints += 100 + bonus;
+                updateHudBadges();
+                playWinJingle();
+                burstConfetti();
+
+                const celeb = document.getElementById("celeb-panel");
+                celeb.textContent = praiseLines[qIndex % praiseLines.length] + (bonus > 0 ? (" (مكافأة السلسلة +" + bonus + " نقطة)") : "");
+                celeb.style.display = "block";
+
+                setTimeout(() => {
+                    qIndex++;
+                    if (qIndex >= questions.length) finishGame(true);
+                    else renderQuestion();
+                }, 1600);
+            } else if (secondChanceArmed) {
+                secondChanceArmed = false;
+                btn.classList.add("eliminated");
+                beep(350, "sine", 0.18, 0);
+                const hintEl = document.getElementById("hint-panel");
+                hintEl.textContent = "🛡️ فعّلت «فرصة ثانية»! تم استبعاد الاختيار غير الصحيح، اختر إجابة أخرى الآن.";
+                hintEl.style.display = "block";
+                locked = false;
+                startQuestionTimer();
+            } else {
+                btn.classList.add("wrong-ans");
+                const rightBtn = document.getElementById("choice-" + qObj.answer);
+                if (rightBtn) rightBtn.classList.add("right-ans");
+                comboStreak = 0;
+                hadMistake = true;
+                updateHudBadges();
+                playErrJingle();
+                revealSteps(qObj);
+            }
+        }, 580);
+    }
+
+    function revealSteps(qObj) {
+        const letters = ["أ", "ب", "ج", "د"];
+        document.getElementById("right-answer-label").innerHTML =
+            "الإجابة الصحيحة: (" + letters[qObj.answer] + ") <span class='ltr-math'>" + qObj.options[qObj.answer] + "</span>";
+
+        const ul = document.getElementById("steps-ul");
+        ul.innerHTML = "";
+        (qObj.steps || []).forEach(st => {
+            const li = document.createElement("li");
+            li.innerHTML = st;
+            ul.appendChild(li);
+        });
+        document.getElementById("steps-card").style.display = "block";
+    }
+
+    function replaceCurrentQuestion() {
+        const key = activePool[qIndex % activePool.length];
+        const fn = questionGenerators[key] || (() => genPrep2Question("p2_u1_d1"));
+        questions[qIndex] = fn();
+        beep(640, "sine", 0.18, 0);
+        renderQuestion();
+    }
+
+    function goNextQuestion() {
+        qIndex++;
+        if (qIndex >= questions.length) finishGame(false);
+        else renderQuestion();
+    }
+
+    function apply5050() {
+        if (locked) return;
+        document.getElementById("life-5050").disabled = true;
+        const rightIdx = questions[qIndex].answer;
+        const wrongs = [0, 1, 2, 3].filter(i => i !== rightIdx).sort(() => Math.random() - 0.5);
+        document.getElementById("choice-" + wrongs[0])?.classList.add("eliminated");
+        document.getElementById("choice-" + wrongs[1])?.classList.add("eliminated");
+        beep(600, "sine", 0.18, 0);
+    }
+
+    function applyHint() {
+        if (locked) return;
+        document.getElementById("life-hint").disabled = true;
+        const panel = document.getElementById("hint-panel");
+        panel.textContent = "💡 مفتاح الحل: " + questions[qIndex].hint;
+        panel.style.display = "block";
+        beep(720, "sine", 0.18, 0);
+    }
+
+    function applySecondChance() {
+        if (locked || secondChanceArmed) return;
+        document.getElementById("life-second").disabled = true;
+        secondChanceArmed = true;
+        const panel = document.getElementById("hint-panel");
+        panel.textContent = "🛡️ «فرصة ثانية» جاهزة! إذا أخطأت في المحاولة الأولى ستتمكن من اختيار بديل آخر.";
+        panel.style.display = "block";
+        beep(680, "triangle", 0.18, 0);
+    }
+
+    function applyRegenerate() {
+        if (locked) return;
+        document.getElementById("life-regen").disabled = true;
+        replaceCurrentQuestion();
+    }
+
+    function finishGame(perfectClear) {
+        stopTimer();
+        const overlay = document.getElementById("end-overlay");
+        const title = document.getElementById("end-title");
+        const desc = document.getElementById("end-desc");
+
+        if (perfectClear && !hadMistake) {
+            burstConfetti();
+            playWinJingle();
+            title.textContent = "🏆 مبروك! أتممت التحدّي بامتياز 🏆";
+            desc.textContent = "أداء مذهل في (" + activeLabel + ")! مجموع نقاطك: " + scorePoints + " نقطة.";
+        } else {
+            let safePrize = "0 جنيه";
+            if (qIndex >= 10) safePrize = "32,000 جنيه";
+            else if (qIndex >= 5) safePrize = "1,000 جنيه";
+            title.textContent = "أحسنت المحاولة والتعلّم!";
+            desc.textContent = "أنهيت الجولة في (" + activeLabel + ") عند السؤال " + Math.min(qIndex + 1, questions.length) + " • مجموع نقاطك: " + scorePoints + " نقطة • محطة الأمان: " + safePrize + ".";
+        }
+        overlay.style.display = "flex";
+    }
+
+    function toggleFullScreen() {
+        try {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen?.().catch(() => {});
+            } else {
+                document.exitFullscreen?.().catch(() => {});
+            }
+        } catch (e) {}
+    }
+
+    function downloadGame() {
+        try {
+            const html = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+            const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "man_sayarbah_almillion_all_stages_term1.html";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        } catch (e) {}
+    }
+
+    Object.assign(window, {
+        openHub, selectGrade, startLessonDrill, startUnitExam, startGradeExam,
+        startSpeedChallengeForCurrentGrade, replayCurrent, replaceCurrentQuestion,
+        goNextQuestion, apply5050, applyHint, applySecondChance, applyRegenerate,
+        toggleFullScreen, downloadGame
+    });
+
+    renderGradeTabs();
+    renderUnitsHub();
+    openHub();
+})();
+</script>
+
+</body></html>
